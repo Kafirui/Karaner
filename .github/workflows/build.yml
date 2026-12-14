@@ -13,6 +13,11 @@ jobs:
           mkdir app
           unzip -q karaner.zip -d app
 
+      - name: Restore keystore from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > app/karaner.keystore
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -35,16 +40,19 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
 
-      - name: Sign APK with keystore
+      - name: Sign APK
         working-directory: app
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
           $APKSIGNER sign \
             --ks karaner.keystore --ks-key-alias karaner \
-            --ks-pass pass:WuDF221Iu3lUa5N186P5t2F2 --key-pass pass:WuDF221Iu3lUa5N186P5t2F2 \
+            --ks-pass env:KS_PASS --key-pass env:KS_PASS \
             --out Karaner.apk \
             android/app/build/outputs/apk/release/app-release-unsigned.apk
           $APKSIGNER verify Karaner.apk
+          rm -f karaner.keystore
 
       - uses: actions/upload-artifact@v4
         with:
