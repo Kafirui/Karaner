@@ -41,7 +41,7 @@ jobs:
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
           $APKSIGNER sign \
             --ks karaner.keystore --ks-key-alias karaner \
-            --ks-pass pass:karaner123 --key-pass pass:karaner123 \
+            --ks-pass pass:WuDF221Iu3lUa5N186P5t2F2 --key-pass pass:WuDF221Iu3lUa5N186P5t2F2 \
             --out Karaner.apk \
             android/app/build/outputs/apk/release/app-release-unsigned.apk
           $APKSIGNER verify Karaner.apk
